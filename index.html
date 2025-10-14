@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Reading Activity - Life in the City</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff8c00, #ff5e62);
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .level {
+            margin: 30px;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .level:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .level-header {
+            padding: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+
+        .easy { background: linear-gradient(135deg, #4ecdc4, #44a08d); }
+        .medium { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .hard { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+
+        .reading-text {
+            background: #f8f9fa;
+            padding: 25px;
+            margin: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #ff8c00;
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+
+        .glossary-word {
+            color: #007bff;
+            cursor: help;
+            position: relative;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+        }
+
+        .glossary-word:hover::after {
+            content: attr(data-definition);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            z-index: 1000;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .glossary-word:hover::before {
+            content: '';
+            position: absolute;
+            bottom: 95%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: #333;
+            z-index: 1000;
+        }
+
+        .questions {
+            padding: 20px;
+        }
+
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+        }
+
+        .question h4 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .question-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        
+        .option.no-hover:hover {
+             background: white;
+             cursor: default;
+        }
+
+        .option:not(.no-hover):hover {
+            background: #e3f2fd;
+        }
+        
+        .option.correct-answer {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724;
+            font-weight: bold;
+        }
+        
+        .option.incorrect-answer {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            opacity: 0.7;
+        }
+
+        .option input {
+            margin: 0;
+        }
+
+        .ordering-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .ordering-item {
+            background: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .ordering-item:hover {
+            background: #0056b3;
+            transform: scale(1.05);
+        }
+
+        .ordering-item.selected {
+            background: #28a745;
+            order: -1;
+        }
+
+        .matching-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 15px;
+        }
+
+        .matching-column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .matching-item {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .matching-item:hover {
+            background: #e3f2fd;
+            border-color: #007bff;
+            transform: scale(1.02);
+        }
+
+        .matching-item.selected {
+            background: #007bff;
+            color: white;
+            border-color: #0056b3;
+        }
+
+        .matching-item.matched {
+            background: #28a745;
+            color: white;
+            border-color: #1e7e34;
+            cursor: not-allowed;
+        }
+
+        .matches-display {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            min-height: 50px;
+        }
+
+        .match-pair {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .progress-container {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Congratulations & Statistics Modals */
+        .congratulations-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .congratulations-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 600px;
+            margin: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: modalPop 0.5s ease-out;
+        }
+
+        @keyframes modalPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .congratulations-content h2 {
+            color: #28a745;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .congratulations-content p {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .modal-btn {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,123,255,0.4);
+        }
+
+        .modal-btn.secondary {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+        }
+
+        #statisticsContainer table {
+            width: 100%;
+            text-align: left;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        #statisticsContainer th, #statisticsContainer td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        #statisticsContainer thead tr {
+            background-color: #f2f2f2;
+        }
+         #statisticsContainer tfoot tr {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+
+
+        /* Confetti Animation */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #ff6b6b;
+            animation: confetti-fall 3s linear infinite;
+            z-index: 10001;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .short-answer input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .short-answer input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+        }
+
+        .check-button {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40,167,69,0.3);
+        }
+
+        .check-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40,167,69,0.4);
+        }
+
+        .answer-key {
+            background: #fff3cd;
+            border: 2px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px;
+            display: none;
+        }
+
+        .answer-key h3 {
+            color: #856404;
+            margin-top: 0;
+        }
+
+        .feedback {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Selection Screen Styles */
+        .level-selection, .activity-selection {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .selection-header h2 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .level-buttons, .activity-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .level-btn, .activity-btn {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 20px;
+            padding: 30px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 200px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .level-btn:hover, .activity-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .easy-btn:hover { border-color: #4ecdc4; }
+        .medium-btn:hover { border-color: #f093fb; }
+        .hard-btn:hover { border-color: #4facfe; }
+        .activity-btn:hover { border-color: #007bff; }
+
+        .level-icon, .activity-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .level-title, .activity-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .level-desc, .activity-desc {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .back-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .selected-info {
+            font-weight: bold;
+            color: #007bff;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .level {
+                margin: 15px;
+            }
+
+            .level-buttons, .activity-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .level-btn, .activity-btn {
+                min-width: 250px;
+            }
+
+            .content-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌟 Life in the City: Food Festivals 🌟</h1>
+            <p>Choose your level and activity type to begin!</p>
+        </div>
+
+        <div id="levelSelection" class="level-selection">
+            <div class="selection-header">
+                <h2>🚀 Start Your Food Adventure</h2>
+            </div>
+            <div class="level-buttons">
+                <button class="level-btn easy-btn" onclick="selectLevel('easy')">
+                    <div class="level-icon">🥞</div>
+                    <div class="level-title">EASY</div>
+                    <div class="level-desc">A Local Food Fair</div>
+                </button>
+                <button class="level-btn medium-btn" onclick="selectLevel('medium')">
+                    <div class="level-icon">🌮</div>
+                    <div class="level-title">MEDIUM</div>
+                    <div class="level-desc">International Food Festival</div>
+                </button>
+                <button class="level-btn hard-btn" onclick="selectLevel('hard')">
+                    <div class="level-icon">👨‍🍳</div>
+                    <div class="level-title">HARD</div>
+                    <div class="level-desc">A Chef's Story</div>
+                </button>
+            </div>
+        </div>
+
+        <div id="activitySelection" class="activity-selection" style="display: none;">
+            <div class="selection-header">
+                <h2>🎯 Step 2: Choose Question Types</h2>
+            </div>
+            <div class="activity-buttons">
+                <button class="activity-btn" onclick="selectActivity('multiple')">
+                    <div class="activity-icon">✅</div>
+                    <div class="activity-title">Multiple Choice</div>
+                    <div class="activity-desc">Choose the correct answer from options</div>
+                </button>
+                <button class="activity-btn" onclick="selectActivity('truefalse')">
+                    <div class="activity-icon">✔️❌</div>
+                    <div class="activity-title">True/False</div>
+                    <div class="activity-desc">Decide if statements are true or false</div>
+                </button>
+                <button class="activity-btn" onclick="selectActivity('matching')">
+                    <div class="activity-icon">🔗</div>
+                    <div class="activity-title">Matching & Ordering</div>
+                    <div class="activity-desc">Connect items and arrange in order</div>
+                </button>
+            </div>
+            <button class="back-btn" onclick="goBackToLevelSelection()">← Back to Level Selection</button>
+        </div>
+
+        <div id="mainContent" style="display: none;">
+            <div class="content-header" id="contentHeader">
+                <button class="back-btn" id="backButton" onclick="goBackToActivitySelection()">← Back to Activities</button>
+                <div class="selected-info">
+                    <span id="selectedLevel"></span> - <span id="selectedActivity"></span>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text">
+                    <span id="progressText">Progress: 0%</span>
+                </div>
+            </div>
+
+        <div class="level" id="easyLevel" style="display: none;">
+            <div class="level-header easy">
+                🥞 EASY LEVEL - A Local Food Fair 🥞
+            </div>
+            
+            <div class="reading-text">
+                <h3>The Omelette Festival!</h3>
+                <p>
+                    Welcome to the Omelette Festival in France! This is a very old and <span class="glossary-word" data-definition="Relating to the customs of a country">traditional</span> festival. 
+                    It is a local festival, not an international one. The town is famous for this big feast. 
+                    Every year, the chefs cook a very, very big omelette in the town square. It is a fun food fair for everyone.
+                </p>
+                <p>
+                    What do they cook? They cook one giant omelette! What are the <span class="glossary-word" data-definition="The items of food needed to make something">ingredients</span>? 
+                    The ingredients are simple. They use thousands of eggs, milk, cheese, and green peppers. They cook the omelette in a huge pan. 
+                    The pan is so big, many chefs have to stir the eggs together.
+                </p>
+                <p>
+                    How do they cook it? First, they break the eggs. Then, they add the milk and cheese. They stir it all together. 
+                    Finally, they cook it in the big pan. The omelette is very <span class="glossary-word" data-definition="Not sweet; can be salty">savoury</span> and delicious. 
+                    They serve it with fresh bread. Everyone in the town comes to eat a piece.
+                </p>
+            </div>
+
+            <div class="questions">
+                <div class="question" data-question-id="easy_q1"><h4>1. What festival is this? 🍳</h4><div class="question-options"><label class="option"><input type="radio" name="easy_q1" value="pancake"> The Pancake Festival</label><label class="option"><input type="radio" name="easy_q1" value="omelette"> The Omelette Festival</label><label class="option"><input type="radio" name="easy_q1" value="pizza"> The Pizza Festival</label></div></div>
+                <div class="question" data-question-id="easy_q2"><h4>2. Where is the festival? 🗺️</h4><div class="question-options"><label class="option"><input type="radio" name="easy_q2" value="turkey"> In Türkiye</label><label class="option"><input type="radio" name="easy_q2" value="spain"> In Spain</label><label class="option"><input type="radio" name="easy_q2" value="france"> In France</label></div></div>
+                <div class="question" data-question-id="easy_q3"><h4>3. How do they serve the omelette? 🥖</h4><div class="question-options"><label class="option"><input type="radio" name="easy_q3" value="rice"> With rice</label><label class="option"><input type="radio" name="easy_q3" value="bread"> With fresh bread</label><label class="option"><input type="radio" name="easy_q3" value="salad"> With salad</label></div></div>
+                <div class="question" data-question-id="easy_q4"><h4>4. What kind of pan do they use?</h4><div class="question-options"><label class="option"><input type="radio" name="easy_q4" value="small"> A small pan</label><label class="option"><input type="radio" name="easy_q4" value="huge"> A huge pan</label><label class="option"><input type="radio" name="easy_q4" value="blue"> A blue pan</label></div></div>
+                <div class="question" data-question-id="easy_q5"><h4>5. Who eats the omelette?</h4><div class="question-options"><label class="option"><input type="radio" name="easy_q5" value="chefs"> Only the chefs</label><label class="option"><input type="radio" name="easy_q5" value="tourists"> Only tourists</label><label class="option"><input type="radio" name="easy_q5" value="everyone"> Everyone in the town</label></div></div>
+
+                <div class="question" data-question-id="easy_q6"><h4>6. True or False: The festival attracts visitors mainly from other countries. 🌍 </h4><div class="question-options"><label class="option"><input type="radio" name="easy_q6" value="true"> True</label><label class="option"><input type="radio" name="easy_q6" value="false"> False</label></div></div>
+                <div class="question" data-question-id="easy_q7"><h4>7. True or False: The chefs use rare and unusual ingredients to make the omelette. </h4><div class="question-options"><label class="option"><input type="radio" name="easy_q7" value="true"> True</label><label class="option"><input type="radio" name="easy_q7" value="false"> False</label></div></div>
+                <div class="question" data-question-id="easy_q8"><h4>8. True or False: The omelette is cooked in one enormous pan rather than several small ones. </h4><div class="question-options"><label class="option"><input type="radio" name="easy_q8" value="true"> True</label><label class="option"><input type="radio" name="easy_q8" value="false"> False</label></div></div>
+                <div class="question" data-question-id="easy_q9"><h4>9. True or False: People find the event dull and uninteresting.</h4><div class="question-options"><label class="option"><input type="radio" name="easy_q9" value="true"> True</label><label class="option"><input type="radio" name="easy_q9" value="false"> False</label></div></div>
+                <div class="question" data-question-id="easy_q10"><h4>10. True or False: Preparing the omelette requires teamwork among the chefs. </h4><div class="question-options"><label class="option"><input type="radio" name="easy_q10" value="true"> True</label><label class="option"><input type="radio" name="easy_q10" value="false"> False</label></div></div>
+                
+                <div class="question" data-question-id="easy_q11">
+                    <h4>11. Ordering: Put the cooking steps in the correct order.</h4>
+                    <div class="ordering-container" id="easy_ordering">
+                        <div class="ordering-item" data-order="4">Cook in the pan</div>
+                        <div class="ordering-item" data-order="1">Break the eggs</div>
+                        <div class="ordering-item" data-order="5">Serve with bread</div>
+                        <div class="ordering-item" data-order="2">Add milk and cheese</div>
+                        <div class="ordering-item" data-order="3">Stir together</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="check-button" id="easy_check_btn" onclick="checkAnswers('easy')">Check Answers ✅</button>
+            <button class="check-button" id="easy_continue_btn" onclick="tryDifferentActivity()" style="display: none;">Choose Next Activity 🎯</button>
+            <div class="answer-key" id="easy_answers"><h3>📝 Answer Key - Easy Level</h3></div>
+        </div>
+
+        <div class="level" id="mediumLevel" style="display: none;">
+            <div class="level-header medium">
+                🌮 MEDIUM LEVEL - International Food Festival 🌮
+            </div>
+            
+            <div class="reading-text">
+                <h3>A Festival of Tastes</h3>
+                <p>
+                    Özge and Yeşim are at a big street food festival in the city. There is food from all over the world. 
+                    “Wow, Yeşim!” says Özge. “Is this a <span class="glossary-word" data-definition="From one area or country">local</span> or an 
+                    <span class="glossary-word" data-definition="From many different countries">international</span> festival?”
+                    “It’s an international one!” Yeşim answers. “You can find food from many different countries here.”
+                </p>
+                <p>
+                    They walk to a stall with a big sign that says “Taste of Türkiye”.
+                    “What do they cook here?” asks Özge.
+                    “They usually cook delicious kebabs,” says Yeşim. “The main ingredients are tender beef, spices, and fresh vegetables. They serve it with rice.”
+                    They see another stall. “Look! That’s Mexican <span class="glossary-word" data-definition="A style of cooking">cuisine</span>,” says Özge. “They have tacos.”
+                </p>
+                <p>
+                    A chef at the Mexican stall is very busy. 
+                    “What is he preparing now?” asks Yeşim.
+                    “He is making a spicy beef taco,” says Özge. “Look, he is adding hot sauce right now! He looks very good at cooking.”
+                    “Yum!” says Yeşim. “I’m full, but I can’t stop eating! This tastes amazing! Let’s get a taco.”
+                </p>
+            </div>
+
+            <div class="questions">
+                <div class="question" data-question-id="medium_q1"><h4>1. What kind of festival are Özge and Yeşim at? 🌮</h4><div class="question-options"><label class="option"><input type="radio" name="medium_q1" value="local"> A local festival</label><label class="option"><input type="radio" name="medium_q1" value="international"> An international festival</label><label class="option"><input type="radio" name="medium_q1" value="music"> A music festival</label></div></div>
+                <div class="question" data-question-id="medium_q2"><h4>2. What are the main ingredients for a kebab? 🥙</h4><div class="question-options"><label class="option"><input type="radio" name="medium_q2" value="tuna"> Tuna and noodles</label><label class="option"><input type="radio" name="medium_q2" value="beef"> Beef and vegetables</label><label class="option"><input type="radio" name="medium_q2" value="cheese"> Cheese and bread</label></div></div>
+                <div class="question" data-question-id="medium_q3"><h4>3. What cuisine is the second stall?</h4><div class="question-options"><label class="option"><input type="radio" name="medium_q3" value="turkish"> Turkish</label><label class="option"><input type="radio" name="medium_q3" value="italian"> Italian</label><label class="option"><input type="radio" name="medium_q3" value="mexican"> Mexican</label></div></div>
+                <div class="question" data-question-id="medium_q4"><h4>4. What is the Mexican chef adding to the taco right now?</h4><div class="question-options"><label class="option"><input type="radio" name="medium_q4" value="cheese"> Cheese</label><label class="option"><input type="radio" name="medium_q4" value="hotsauce"> Hot sauce</label><label class="option"><input type="radio" name="medium_q4" value="beef"> Beef</label></div></div>
+                <div class="question" data-question-id="medium_q5"><h4>5. What does Yeşim say about the food?</h4><div class="question-options"><label class="option"><input type="radio" name="medium_q5" value="amazing"> "This tastes amazing!"</label><label class="option"><input type="radio" name="medium_q5" value="bad"> "This tastes bad."</label><label class="option"><input type="radio" name="medium_q5" value="okay"> "This tastes okay."</label></div></div>
+
+                <div class="question" data-question-id="medium_q6"><h4>6. True or False: The Mexican chef seems to have a lot of work to do during the festival. 👨‍🍳</h4><div class="question-options"><label class="option"><input type="radio" name="medium_q6" value="true"> True</label><label class="option"><input type="radio" name="medium_q6" value="false"> False</label></div></div>
+                <div class="question" data-question-id="medium_q7"><h4>7. True or False: The festival celebrates dishes from a single nation.</h4><div class="question-options"><label class="option"><input type="radio" name="medium_q7" value="true"> True</label><label class="option"><input type="radio" name="medium_q7" value="false"> False</label></div></div>
+                <div class="question" data-question-id="medium_q8"><h4>8. True or False: Kebabs are served with a traditional side dish that is not pasta.</h4><div class="question-options"><label class="option"><input type="radio" name="medium_q8" value="true"> True</label><label class="option"><input type="radio" name="medium_q8" value="false"> False</label></div></div>
+                <div class="question" data-question-id="medium_q9"><h4>9. True or False: Özge believes the Mexican chef is talented at his job.</h4><div class="question-options"><label class="option"><input type="radio" name="medium_q9" value="true"> True</label><label class="option"><input type="radio" name="medium_q9" value="false"> False</label></div></div>
+                <div class="question" data-question-id="medium_q10"><h4>10. True or False: Although Yeşim feels full, she still enjoys eating more food.</h4><div class="question-options"><label class="option"><input type="radio" name="medium_q10" value="true"> True</label><label class="option"><input type="radio" name="medium_q10" value="false"> False</label></div></div>
+
+                <div class="question" data-question-id="medium_q11"><h4>11. Match the dish to its country.</h4><div class="matching-container"><div class="matching-column"><p><strong>Dishes:</strong></p><div class="matching-item object-item" data-match="tr" data-object="Falafel">Falafel</div><div class="matching-item object-item" data-match="mx" data-object="Taco">Taco</div></div><div class="matching-column"><p><strong>Countries:</strong></p><div class="matching-item action-item" data-match="mx" data-action="Mexico">Mexico</div><div class="matching-item action-item" data-match="tr" data-action="Egypt">Egypt</div></div></div><div class="matches-display" id="medium_matches1"></div></div>
+                <div class="question" data-question-id="medium_q12"><h4>12. Match the adjective to the food.</h4><div class="matching-container"><div class="matching-column"><p><strong>Adjectives:</strong></p><div class="matching-item object-item" data-match="beef" data-object="Tender">Tender</div><div class="matching-item object-item" data-match="taco" data-object="Spicy">Spicy</div></div><div class="matching-column"><p><strong>Foods:</strong></p><div class="matching-item action-item" data-match="taco" data-action="Taco">Taco</div><div class="matching-item action-item" data-match="beef" data-action="Beef">Beef</div></div></div><div class="matches-display" id="medium_matches2"></div></div>
+                <div class="question" data-question-id="medium_q13"><h4>13. Short answer: What does Yeşim want to do at the end?</h4><div class="short-answer"><input type="text" id="medium_q13_ans" placeholder="Type your answer here..."></div></div>
+            </div>
+
+            <button class="check-button" id="medium_check_btn" onclick="checkAnswers('medium')">Check Answers ✅</button>
+            <button class="check-button" id="medium_continue_btn" onclick="tryDifferentActivity()" style="display: none;">Choose Next Activity 🎯</button>
+            <div class="answer-key" id="medium_answers"><h3>📝 Answer Key - Medium Level</h3></div>
+        </div>
+
+        <div class="level" id="hardLevel" style="display: none;">
+            <div class="level-header hard">
+                👨‍🍳 HARD LEVEL - A Chef's Story 👨‍🍳
+            </div>
+            
+            <div class="reading-text">
+                <h3>Interview with a Master Chef</h3>
+                <p>
+                    Today, we are talking to Chef Ahmet, a famous chef known for his modern take on traditional Turkish <span class="glossary-word" data-definition="A style of cooking from a particular country or region">cuisine</span>. 
+                    He is participating in the annual "Taste of the City" international food fair.
+                </p>
+                <p>
+                    <strong>Interviewer:</strong> “Chef Ahmet, thank you for talking with us. You usually work in your fancy restaurant. 
+                    What are you cooking here at the festival today?”
+                    <br>
+                    <strong>Chef Ahmet:</strong> “It’s a pleasure. In my restaurant, I create complex dishes. But today, I am making something simple but delicious: a falafel burger. 
+                    I am trying to show that street food can be high quality.”
+                </p>
+                <p>
+                    <strong>Interviewer:</strong> “That sounds interesting! Is that a local or an international dish?”
+                    <br>
+                    <strong>Chef Ahmet:</strong> “Falafel is a traditional Middle Eastern dish, but the burger is an international concept. So, it's a fusion. 
+                    The traditional <span class="glossary-word" data-definition="The items of food needed to make something">ingredients</span> for falafel are chickpeas, herbs, and spices. 
+                    But for my burger, I also add a creamy yoghurt sauce and some sour pickles.”
+                </p>
+                <p>
+                    <strong>Interviewer:</strong> “And how do people normally serve falafel?”
+                    <br>
+                    <strong>Chef Ahmet:</strong> “Typically, they serve it in a pita bread. But today, as you can see, <strong>I am serving it on a toasted burger bun</strong>. 
+                    It makes the dish modern and fun. The goal is to respect the <span class="glossary-word" data-definition="Relating to the old customs of a country">traditional</span> flavor while presenting it in a new way.”
+                </p>
+            </div>
+
+            <div class="questions">
+                <div class="question" data-question-id="hard_q1"><h4>1. What is Chef Ahmet doing at the festival? 🤔</h4><div class="question-options"><label class="option"><input type="radio" name="hard_q1" value="judging"> He is judging other chefs.</label><label class="option"><input type="radio" name="hard_q1" value="eating"> He is eating food from every stall.</label><label class="option"><input type="radio" name="hard_q1" value="cooking"> He is cooking a falafel burger.</label></div></div>
+                <div class="question" data-question-id="hard_q2"><h4>2. What makes the falafel burger a "fusion" dish? 🌐</h4><div class="question-options"><label class="option"><input type="radio" name="hard_q2" value="spicy"> It is very spicy.</label><label class="option"><input type="radio" name="hard_q2" value="fusion"> It mixes a traditional dish with an international concept.</label><label class="option"><input type="radio" name="hard_q2" value="local"> It is a local Turkish dish.</label></div></div>
+                <div class="question" data-question-id="hard_q3"><h4>3. Where does Chef Ahmet usually work?</h4><div class="question-options"><label class="option"><input type="radio" name="hard_q3" value="festival"> At food festivals</label><label class="option"><input type="radio" name="hard_q3" value="home"> At home</label><label class="option"><input type="radio" name="hard_q3" value="restaurant"> In a fancy restaurant</label></div></div>
+                <div class="question" data-question-id="hard_q4"><h4>4. What is Chef Ahmet's goal at the festival?</h4><div class="question-options"><label class="option"><input type="radio" name="hard_q4" value="quality"> To show street food can be high quality</label><label class="option"><input type="radio" name="hard_q4" value="money"> To make a lot of money</label><label class="option"><input type="radio" name="hard_q4" value="easy"> To cook easy food</label></div></div>
+                <div class="question" data-question-id="hard_q5"><h4>5. Besides traditional ingredients, what does he add to his burger?</h4><div class="question-options"><label class="option"><input type="radio" name="hard_q5" value="ketchup"> Ketchup and mustard</label><label class="option"><input type="radio" name="hard_q5" value="yoghurt"> Yoghurt sauce and pickles</label><label class="option"><input type="radio" name="hard_q5" value="cheese"> Cheese and onions</label></div></div>
+
+                <div class="question" data-question-id="hard_q6"><h4>6. True or False: Chef Ahmet only makes simple dishes in his restaurant. 📜</h4><div class="question-options"><label class="option"><input type="radio" name="hard_q6" value="true"> True</label><label class="option"><input type="radio" name="hard_q6" value="false"> False</label></div></div>
+                <div class="question" data-question-id="hard_q7"><h4>7. True or False: The "Taste of the City" is a local food fair.</h4><div class="question-options"><label class="option"><input type="radio" name="hard_q7" value="true"> True</label><label class="option"><input type="radio" name="hard_q7" value="false"> False</label></div></div>
+                <div class="question" data-question-id="hard_q8"><h4>8. True or False: Chef Ahmet thinks street food cannot be high quality. 🗑️</h4><div class="question-options"><label class="option"><input type="radio" name="hard_q8" value="true"> True</label><label class="option"><input type="radio" name="hard_q8" value="false"> False</label></div></div>
+                <div class="question" data-question-id="hard_q9"><h4>9. True or False: Falafel is traditionally served on a burger bun.</h4><div class="question-options"><label class="option"><input type="radio" name="hard_q9" value="true"> True</label><label class="option"><input type="radio" name="hard_q9" value="false"> False</label></div></div>
+                <div class="question" data-question-id="hard_q10"><h4>10. True or False: The interview is with a musician.</h4><div class="question-options"><label class="option"><input type="radio" name="hard_q10" value="true"> True</label><label class="option"><input type="radio" name="hard_q10" value="false"> False</label></div></div>
+
+                <div class="question" data-question-id="hard_q11"><h4>11. Short answer: What adjective describes the pickles Chef Ahmet uses?</h4><div class="short-answer"><input type="text" id="hard_q11_ans" placeholder="Type your answer here..."></div></div>
+                <div class="question" data-question-id="hard_q12"><h4>12. Short answer: What are the traditional ingredients for falafel? 🌿</h4><div class="short-answer"><input type="text" id="hard_q12_ans" placeholder="Type your answer here..."></div></div>
+                <div class="question" data-question-id="hard_q13"><h4>13. Short answer: How does Chef Ahmet present the dish in a new way?</h4><div class="short-answer"><input type="text" id="hard_q13_ans" placeholder="Type your answer here..."></div></div>
+            </div>
+
+            <button class="check-button" id="hard_check_btn" onclick="checkAnswers('hard')">Check Answers ✅</button>
+            <button class="check-button" id="hard_continue_btn" onclick="tryDifferentActivity()" style="display: none;">Choose Next Activity 🎯</button>
+            <div class="answer-key" id="hard_answers"><h3>📝 Answer Key - Hard Level</h3></div>
+        </div>
+        </div>
+    </div>
+
+    <div class="congratulations-modal" id="congratulationsModal">
+        <div class="congratulations-content">
+            <h2>🎉 Congratulations! 🎉</h2>
+            <p id="congratulationsMessage">You've completed the level!</p>
+            <div class="modal-buttons">
+                <button class="modal-btn" id="nextLevelBtn" onclick="goToMainMenu()" style="display: none;">Go to Main Menu 🏠</button>
+                <button class="modal-btn" id="viewStatsBtn" onclick="showStatistics()" style="display: none;">View Statistics 📊</button>
+                <button class="modal-btn" onclick="tryDifferentActivity()">Try Different Questions 🎯</button>
+                <button class="modal-btn secondary" onclick="restartLevel()">Try Again 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="congratulations-modal" id="statisticsModal">
+        <div class="congratulations-content">
+            <h2>📊 Course Statistics 📊</h2>
+            <div id="statisticsContainer">
+                </div>
+            <div class="modal-buttons">
+                <button class="modal-btn" onclick="goToMainMenu(true)">Finish & Go to Main Menu 🏠</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- STATE MANAGEMENT ---
+        let selectedLevel = '';
+        let selectedActivity = '';
+        let completionState = {
+            completedLevels: {
+                easy: { multiple: false, truefalse: false, matching: false },
+                medium: { multiple: false, truefalse: false, matching: false },
+                hard: { multiple: false, truefalse: false, matching: false }
+            }
+        };
+        let statistics = {
+            easy: { multiple: { correct: 0, incorrect: 0, attempted: false }, truefalse: { correct: 0, incorrect: 0, attempted: false }, matching: { correct: 0, incorrect: 0, attempted: false } },
+            medium: { multiple: { correct: 0, incorrect: 0, attempted: false }, truefalse: { correct: 0, incorrect: 0, attempted: false }, matching: { correct: 0, incorrect: 0, attempted: false } },
+            hard: { multiple: { correct: 0, incorrect: 0, attempted: false }, truefalse: { correct: 0, incorrect: 0, attempted: false }, matching: { correct: 0, incorrect: 0, attempted: false } }
+        };
+        let orderingSequences = { easy: [], medium: [], hard: [] };
+        let matchingState = {
+            easy_q11: { selectedObject: null, matches: {}, completedMatches: 0 },
+            medium_q11: { selectedObject: null, matches: {}, completedMatches: 0 },
+            medium_q12: { selectedObject: null, matches: {}, completedMatches: 0 }
+        };
+        
+        const correctAnswers = {
+            easy: { 'easy_q1': 'omelette', 'easy_q2': 'france', 'easy_q3': 'bread', 'easy_q4': 'huge', 'easy_q5': 'everyone', 'easy_q6': 'false', 'easy_q7': 'false', 'easy_q8': 'true', 'easy_q9': 'false', 'easy_q10': 'true' },
+            medium: { 'medium_q1': 'international', 'medium_q2': 'beef', 'medium_q3': 'mexican', 'medium_q4': 'hotsauce', 'medium_q5': 'amazing', 'medium_q6': 'true', 'medium_q7': 'false', 'medium_q8': 'true', 'medium_q9': 'true', 'medium_q10': 'true' },
+            hard: { 'hard_q1': 'cooking', 'hard_q2': 'fusion', 'hard_q3': 'restaurant', 'hard_q4': 'quality', 'hard_q5': 'yoghurt', 'hard_q6': 'false', 'hard_q7': 'false', 'hard_q8': 'false', 'hard_q9': 'false', 'hard_q10': 'false' }
+        };
+
+        // --- SOUND FUNCTION ---
+        function playSound(src) {
+            const audio = new Audio(src);
+            audio.play().catch(e => console.error("Error playing sound:", e));
+        }
+
+        // --- NAVIGATION & UI ---
+        function selectLevel(level) {
+            // --- SCORM COMPLETION TRIGGER ---
+            sendCompletionStatus();
+            // ------------------------------
+            
+            playSound('audios/button.mp3');
+            if (level === 'medium' && !isLevelFullyCompleted('easy')) { alert("🔒 Complete all three question types in the EASY level first to unlock this!"); return; }
+            if (level === 'hard' && !isLevelFullyCompleted('medium')) { alert("🔒 Complete all three question types in the MEDIUM level first to unlock this!"); return; }
+            selectedLevel = level;
+            document.getElementById('levelSelection').style.display = 'none';
+            document.getElementById('activitySelection').style.display = 'block';
+            updateActivityButtons();
+        }
+
+        function selectActivity(activity) {
+            playSound('audios/button.mp3');
+            if (completionState.completedLevels[selectedLevel][activity]) { alert("🔒 You've already completed this question type! Try a different one."); return; }
+            selectedActivity = activity;
+            const levelNames = { 'easy': 'EASY - A Local Food Fair', 'medium': 'MEDIUM - International Food Festival', 'hard': 'HARD - A Chef\'s Story' };
+            const activityNames = { 'multiple': 'Multiple Choice', 'truefalse': 'True/False', 'matching': 'Matching & Ordering' };
+            document.getElementById('selectedLevel').textContent = levelNames[selectedLevel];
+            document.getElementById('selectedActivity').textContent = activityNames[selectedActivity];
+            document.getElementById('activitySelection').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+            showSelectedContent();
+        }
+
+        function showSelectedContent() {
+            ['easy', 'medium', 'hard'].forEach(l => document.getElementById(l + 'Level').style.display = 'none');
+            if (selectedLevel) { document.getElementById(selectedLevel + 'Level').style.display = 'block'; }
+            filterQuestionsByActivity();
+        }
+        
+        function filterQuestionsByActivity() {
+            const levels = ['easy', 'medium', 'hard'];
+            const questionVisibility = {
+                easy: { multiple: [0, 1, 2, 3, 4], truefalse: [5, 6, 7, 8, 9], matching: [10] },
+                medium: { multiple: [0, 1, 2, 3, 4], truefalse: [5, 6, 7, 8, 9], matching: [10, 11, 12] },
+                hard: { multiple: [0, 1, 2, 3, 4], truefalse: [5, 6, 7, 8, 9], matching: [10, 11, 12] }
+            };
+             // Hide check button for radio-based activities
+            const checkBtn = document.getElementById(`${selectedLevel}_check_btn`);
+            if (selectedActivity === 'multiple' || selectedActivity === 'truefalse') {
+                checkBtn.style.display = 'none';
+            } else {
+                checkBtn.style.display = 'block';
+            }
+
+            levels.forEach(level => {
+                const levelElement = document.getElementById(level + 'Level');
+                if (!levelElement) return;
+                const questions = levelElement.querySelectorAll('.question');
+                questions.forEach((question, index) => {
+                    const isVisible = selectedLevel === level && selectedActivity && questionVisibility[level][selectedActivity].includes(index);
+                    question.style.display = isVisible ? 'block' : 'none';
+                });
+            });
+        }
+        
+        function goBackToLevelSelection() {
+            playSound('audios/button.mp3');
+            document.getElementById('activitySelection').style.display = 'none';
+            document.getElementById('levelSelection').style.display = 'block';
+            selectedLevel = '';
+        }
+
+        function goBackToActivitySelection() {
+            playSound('audios/button.mp3');
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('activitySelection').style.display = 'block';
+            selectedActivity = '';
+            updateActivityButtons();
+        }
+
+        function updateActivityButtons() {
+            const activities = ['multiple', 'truefalse', 'matching'];
+            activities.forEach(activity => {
+                const button = document.querySelector(`.activity-btn[onclick="selectActivity('${activity}')"]`);
+                if (button && selectedLevel) {
+                    const isCompleted = completionState.completedLevels[selectedLevel][activity];
+                    const titleElement = button.querySelector('.activity-title');
+                    if (isCompleted) {
+                        button.style.opacity = '0.6'; button.style.cursor = 'not-allowed';
+                        if (!titleElement.textContent.includes('✅')) titleElement.textContent += ' ✅';
+                    } else {
+                        button.style.opacity = '1'; button.style.cursor = 'pointer';
+                        titleElement.textContent = titleElement.textContent.replace(' ✅', '');
+                    }
+                }
+            });
+        }
+        
+        // --- INTERACTIVITY SETUP ---
+        document.addEventListener('DOMContentLoaded', () => {
+            setupAllInteractivity();
+            updateProgress(); // Initial progress check
+        });
+
+        function setupAllInteractivity() {
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', handleRadioChange);
+            });
+            ['easy', 'medium', 'hard'].forEach(level => {
+                const levelEl = document.getElementById(`${level}Level`);
+                if (!levelEl) return;
+                levelEl.querySelectorAll('.matching-item').forEach(item => item.addEventListener('click', handleMatchingClick));
+                levelEl.querySelectorAll('.ordering-item').forEach(item => item.addEventListener('click', handleOrderingClick));
+            });
+        }
+        
+        function handleRadioChange(event) {
+            const radio = event.target;
+            const questionEl = radio.closest('.question');
+            const qId = questionEl.dataset.questionId;
+            const level = selectedLevel;
+
+            playSound('audios/button.mp3');
+
+            if (!statistics[level][selectedActivity].attempted) {
+                statistics[level][selectedActivity].attempted = true;
+                statistics[level][selectedActivity].correct = 0;
+                statistics[level][selectedActivity].incorrect = 0;
+            }
+
+            const correctAnswer = correctAnswers[level][qId];
+            const isCorrect = radio.value === correctAnswer;
+            
+            if (isCorrect) {
+                statistics[level][selectedActivity].correct++;
+            } else {
+                statistics[level][selectedActivity].incorrect++;
+            }
+            
+            const radiosInQuestion = questionEl.querySelectorAll(`input[name="${qId}"]`);
+            radiosInQuestion.forEach(r => {
+                const label = r.parentElement;
+                label.classList.add('no-hover');
+                if (r.value === correctAnswer) {
+                    label.classList.add('correct-answer');
+                }
+                if (r.checked && !isCorrect) {
+                    label.classList.add('incorrect-answer');
+                }
+                r.disabled = true;
+            });
+            checkActivityCompletion();
+        }
+
+        function handleMatchingClick(event) {
+            const item = event.target;
+            const questionEl = item.closest('.question');
+            const qId = questionEl.dataset.questionId;
+            const isChecked = document.getElementById(`${selectedLevel}_check_btn`).style.display === 'none';
+            
+            if (item.classList.contains('matched') || isChecked) return;
+
+            if(!matchingState[qId]) { // Lazy initialization
+                 matchingState[qId] = { selectedObject: null, matches: {}, completedMatches: 0 };
+            }
+            let currentMatching = matchingState[qId];
+
+            if (item.classList.contains('object-item')) {
+                questionEl.querySelectorAll('.object-item.selected').forEach(i => i.classList.remove('selected'));
+                item.classList.add('selected');
+                currentMatching.selectedObject = item;
+            } else if (item.classList.contains('action-item') && currentMatching.selectedObject) {
+                if (currentMatching.selectedObject.dataset.match === item.dataset.match) {
+                    item.classList.add('matched');
+                    currentMatching.selectedObject.classList.add('matched');
+                    currentMatching.matches[currentMatching.selectedObject.dataset.object] = item.dataset.action;
+                    currentMatching.completedMatches++;
+                    updateMatchesDisplay(qId);
+                    currentMatching.selectedObject.classList.remove('selected');
+                    currentMatching.selectedObject = null;
+                }
+            }
+        }
+        
+        function updateMatchesDisplay(qId) {
+            const displayId = qId.replace('_q', '_matches').replace('11', '1').replace('12', '2'); // medium_matches1
+            const display = document.getElementById(displayId);
+            if (display) {
+                display.innerHTML = '<p><strong>Your matches:</strong></p>';
+                for (const [object, action] of Object.entries(matchingState[qId].matches)) {
+                    display.innerHTML += `<div class="match-pair">${object} → ${action}</div>`;
+                }
+            }
+        }
+
+        function handleOrderingClick(event) {
+            const item = event.target;
+            const isChecked = document.getElementById(`${selectedLevel}_check_btn`).style.display === 'none';
+             if (!item.classList.contains('selected') && !isChecked) {
+                item.classList.add('selected');
+                orderingSequences[selectedLevel].push(parseInt(item.dataset.order));
+                item.innerHTML += ' ✅';
+            }
+        }
+        
+        // --- ANSWER CHECKING & SCORING ---
+        function checkActivityCompletion() {
+            const visibleQuestions = document.querySelectorAll(`#${selectedLevel}Level .question:not([style*="display: none"])`);
+            const answeredQuestions = document.querySelectorAll(`#${selectedLevel}Level .question:not([style*="display: none"]) input[type="radio"]:disabled`);
+            
+            const totalInSet = new Set();
+            visibleQuestions.forEach(q => totalInSet.add(q.dataset.questionId));
+
+            const answeredInSet = new Set();
+            answeredQuestions.forEach(q => answeredInSet.add(q.closest('.question').dataset.questionId));
+
+            if (answeredInSet.size === totalInSet.size) {
+                 // All radio questions answered, finish the activity
+                const score = statistics[selectedLevel][selectedActivity].correct;
+                completionState.completedLevels[selectedLevel][selectedActivity] = true;
+                updateProgress();
+                if (isLevelFullyCompleted(selectedLevel)) {
+                    setTimeout(() => showCongratulations(score, totalInSet.size), 500);
+                } else {
+                    document.getElementById(`${selectedLevel}_continue_btn`).style.display = 'block';
+                }
+            }
+        }
+
+        function checkAnswers(level) {
+            // This function now only handles the 'matching' activity type
+            playSound('audios/button.mp3');
+            const visibleQuestions = document.querySelectorAll(`#${level}Level .question:not([style*="display: none"])`);
+            statistics[level][selectedActivity].attempted = true;
+            statistics[level][selectedActivity].correct = 0;
+            statistics[level][selectedActivity].incorrect = 0;
+
+            visibleQuestions.forEach(question => {
+                const qId = question.dataset.questionId;
+                let isCorrect = false;
+
+                if (qId === 'easy_q11') {
+                    if (JSON.stringify(orderingSequences.easy) === JSON.stringify([1, 2, 3, 4, 5])) isCorrect = true;
+                } else if (qId === 'medium_q11') {
+                    if (matchingState.medium_q11 && matchingState.medium_q11.completedMatches === 2) isCorrect = true;
+                } else if (qId === 'medium_q12') {
+                    if (matchingState.medium_q12 && matchingState.medium_q12.completedMatches === 2) isCorrect = true;
+                } else if (qId === 'medium_q13') {
+                    const answer = document.getElementById('medium_q13_ans').value.toLowerCase();
+                    if (answer.includes('get a taco') || answer.includes('buy a taco')) isCorrect = true;
+                } else if (qId.startsWith('hard_q1')) {
+                     const input = question.querySelector('input[type="text"]');
+                     const answer = input.value.toLowerCase().trim();
+                     if (qId === 'hard_q11' && answer.includes('sour')) isCorrect = true;
+                     if (qId === 'hard_q12' && (answer.includes('chickpeas') && answer.includes('herbs'))) isCorrect = true;
+                     if (qId === 'hard_q13' && (answer.includes('bun') || answer.includes('burger'))) isCorrect = true;
+                }
+                
+                if (isCorrect) statistics[level][selectedActivity].correct++;
+                else statistics[level][selectedActivity].incorrect++;
+            });
+            
+            const score = statistics[level][selectedActivity].correct;
+            const total = statistics[level][selectedActivity].correct + statistics[level][selectedActivity].incorrect;
+            
+            const answerKeyEl = document.getElementById(level + '_answers');
+            answerKeyEl.innerHTML = `<h3>📝 Results</h3><div class="feedback correct">You got ${score}/${total} correct.</div>`;
+            answerKeyEl.style.display = 'block';
+
+            document.getElementById(level + '_check_btn').style.display = 'none';
+            document.getElementById('backButton').style.display = 'none';
+            completionState.completedLevels[selectedLevel][selectedActivity] = true;
+            
+            updateProgress();
+
+            if (isLevelFullyCompleted(level)) {
+                setTimeout(() => showCongratulations(score, total), 1500);
+            } else {
+                document.getElementById(level + '_continue_btn').style.display = 'block';
+            }
+        }
+
+
+        // --- MODALS & STATISTICS ---
+        function showCongratulations(score, total) {
+             playSound('audios/congratulations.mp3');
+             const message = `You scored ${score}/${total}! You've completed all activities for the ${selectedLevel.toUpperCase()} level.`;
+             document.getElementById('congratulationsMessage').textContent = message;
+             document.getElementById('congratulationsModal').style.display = 'flex';
+             const nextBtn = document.getElementById('nextLevelBtn');
+             const statsBtn = document.getElementById('viewStatsBtn');
+             if (isLevelFullyCompleted('hard')) { nextBtn.style.display = 'none'; statsBtn.style.display = 'inline-block'; } 
+             else { statsBtn.style.display = 'none'; nextBtn.style.display = 'inline-block'; }
+        }
+        
+        function showStatistics() {
+            playSound('audios/button.mp3');
+            document.getElementById('congratulationsModal').style.display = 'none';
+            const container = document.getElementById('statisticsContainer');
+            let html = `<table><thead><tr><th>Level</th><th>Activity</th><th>Correct</th><th>Incorrect</th><th>Total</th></tr></thead><tbody>`;
+            let totalCorrect = 0, totalIncorrect = 0;
+            for (const level in statistics) {
+                for (const activity in statistics[level]) {
+                    const data = statistics[level][activity];
+                    if (data.attempted) {
+                         const activityName = activity.replace('truefalse', 'True/False').replace('multiple', 'Multiple Choice').replace('matching', 'Interactive');
+                         html += `<tr><td style="text-transform: capitalize;">${level}</td><td style="text-transform: capitalize;">${activityName}</td><td style="color: #28a745;">${data.correct}</td><td style="color: #dc3545;">${data.incorrect}</td><td>${data.correct + data.incorrect}</td></tr>`;
+                        totalCorrect += data.correct; totalIncorrect += data.incorrect;
+                    }
+                }
+            }
+            html += `</tbody><tfoot><tr><td colspan="2">Overall Total</td><td style="color: #28a745;">${totalCorrect}</td><td style="color: #dc3545;">${totalIncorrect}</td><td>${totalCorrect + totalIncorrect}</td></tr></tfoot></table>`;
+            container.innerHTML = html;
+            document.getElementById('statisticsModal').style.display = 'flex';
+        }
+
+        // --- UTILITY & RESET FUNCTIONS ---
+        function isLevelFullyCompleted(level) {
+            return Object.values(completionState.completedLevels[level]).every(status => status);
+        }
+
+        function goToMainMenu(isFinish = false) {
+            playSound('audios/button.mp3');
+            if (isFinish) { alert("Course finished! Thanks for playing."); }
+            document.getElementById('congratulationsModal').style.display = 'none';
+            document.getElementById('statisticsModal').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('levelSelection').style.display = 'block';
+            updateLevelButtons();
+            resetLevelState();
+        }
+
+        function tryDifferentActivity() {
+            playSound('audios/button.mp3');
+            document.getElementById('congratulationsModal').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('activitySelection').style.display = 'block';
+            updateActivityButtons();
+            resetLevelState();
+        }
+
+        function restartLevel() {
+            playSound('audios/button.mp3');
+            document.getElementById('congratulationsModal').style.display = 'none';
+            resetCurrentActivity();
+        }
+        
+        function resetLevelState() {
+            selectedActivity = '';
+            ['easy', 'medium', 'hard'].forEach(level => {
+                const levelEl = document.getElementById(`${level}Level`);
+                levelEl.querySelectorAll('input[type=radio]').forEach(el => { el.checked = false; el.disabled = false; });
+                levelEl.querySelectorAll('input[type=text]').forEach(el => { el.value = ''; el.style.borderColor = '#ddd'; });
+                levelEl.querySelectorAll('.option').forEach(el => el.classList.remove('correct-answer', 'incorrect-answer', 'no-hover'));
+                levelEl.querySelectorAll('.answer-key').forEach(el => el.style.display = 'none');
+                document.getElementById(`${level}_check_btn`).style.display = 'block';
+                document.getElementById(`${level}_continue_btn`).style.display = 'none';
+                levelEl.querySelectorAll('.matching-item').forEach(i => i.classList.remove('selected', 'matched'));
+                levelEl.querySelectorAll('.matches-display').forEach(d => d.innerHTML = '');
+                levelEl.querySelectorAll('.ordering-item').forEach(i => { i.classList.remove('selected'); i.innerHTML = i.innerHTML.replace(' ✅', ''); });
+            });
+            document.getElementById('backButton').style.display = 'block';
+            orderingSequences = { easy: [], medium: [], hard: [] };
+            matchingState = {
+                easy_q11: { selectedObject: null, matches: {}, completedMatches: 0 },
+                medium_q11: { selectedObject: null, matches: {}, completedMatches: 0 },
+                medium_q12: { selectedObject: null, matches: {}, completedMatches: 0 }
+            };
+        }
+        
+        function resetCurrentActivity() {
+            completionState.completedLevels[selectedLevel][selectedActivity] = false;
+            statistics[selectedLevel][selectedActivity] = { correct: 0, incorrect: 0, attempted: false };
+            
+            const levelEl = document.getElementById(`${selectedLevel}Level`);
+            if (!levelEl) return;
+
+            levelEl.querySelectorAll('input[type=radio]').forEach(el => { el.checked = false; el.disabled = false; });
+            levelEl.querySelectorAll('input[type=text]').forEach(el => { el.value = ''; el.style.borderColor = '#ddd'; });
+            levelEl.querySelectorAll('.option').forEach(el => el.classList.remove('correct-answer', 'incorrect-answer', 'no-hover'));
+            levelEl.querySelector('.answer-key').style.display = 'none';
+            
+            document.getElementById(`${selectedLevel}_continue_btn`).style.display = 'none';
+            document.getElementById('backButton').style.display = 'block';
+
+            levelEl.querySelectorAll('.matching-item').forEach(i => i.classList.remove('selected', 'matched'));
+            levelEl.querySelectorAll('.matches-display').forEach(d => d.innerHTML = '');
+            levelEl.querySelectorAll('.ordering-item').forEach(i => { 
+                i.classList.remove('selected'); 
+                i.innerHTML = i.innerHTML.replace(' ✅', ''); 
+            });
+            
+            orderingSequences[selectedLevel] = [];
+            Object.keys(matchingState).forEach(key => {
+                if (key.startsWith(selectedLevel)) {
+                    matchingState[key] = { selectedObject: null, matches: {}, completedMatches: 0 };
+                }
+            });
+
+            showSelectedContent();
+        }
+
+        function updateLevelButtons(){
+            const easyDone = isLevelFullyCompleted('easy');
+            const mediumDone = isLevelFullyCompleted('medium');
+            const mediumBtn = document.querySelector('.medium-btn');
+            if(easyDone) { mediumBtn.style.opacity = '1'; mediumBtn.style.cursor = 'pointer'; } 
+            else { mediumBtn.style.opacity = '0.5'; mediumBtn.style.cursor = 'not-allowed'; }
+            const hardBtn = document.querySelector('.hard-btn');
+             if(mediumDone) { hardBtn.style.opacity = '1'; hardBtn.style.cursor = 'pointer'; } 
+             else { hardBtn.style.opacity = '0.5'; hardBtn.style.cursor = 'not-allowed'; }
+        }
+
+        function updateProgress() {
+            let completedActivities = 0;
+            const totalActivities = 9; // 3 levels * 3 activities
+
+            for (const level in completionState.completedLevels) {
+                for (const activity in completionState.completedLevels[level]) {
+                    if (completionState.completedLevels[level][activity]) {
+                        completedActivities++;
+                    }
+                }
+            }
+
+            const percentage = Math.round((completedActivities / totalActivities) * 100);
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `Progress: ${percentage}%`;
+        }
+    </script>
+
+    <script src="SCORM_API_wrapper.js"></script>
+    <script>
+        // SCORM Entegrasyon Betikleri
+        pipwerks.SCORM.version = "1.2"; // Kullanılacak SCORM versiyonunu belirtir.
+        let scormInitialized = false;
+
+        // SCORM iletişimini başlatan fonksiyon.
+        function initializeSCORM() {
+            if (scormInitialized) {
+                console.log("SCORM zaten başlatıldı.");
+                return true;
+            }
+            try {
+                var initSuccess = pipwerks.SCORM.init();
+                console.log("SCORM başlatma başarılı: ", initSuccess);
+                if (initSuccess) {
+                    scormInitialized = true;
+                    // Oturum başladığında ders durumunu "incomplete" (tamamlanmadı) olarak ayarla.
+                    pipwerks.SCORM.set("cmi.core.lesson_status", "incomplete");
+                    pipwerks.SCORM.save(); // Değişiklikleri kaydet.
+                    console.log("SCORM başarıyla başlatıldı.");
+                } else {
+                    console.error("SCORM başlatılamadı.");
+                }
+                return initSuccess;
+            } catch (error) {
+                console.error("SCORM başlatma hatası: ", error);
+                return false;
+            }
+        }
+        
+        function sendCompletionStatus() { // Renamed from setCompleteAndExit
+    if (!scormInitialized) {
+        console.error("SCORM başlatılmadığı için tamamlama durumu ayarlanamıyor.");
+        return;
+    }
+    try {
+        const setStatusSuccess = pipwerks.SCORM.set("cmi.core.lesson_status", "completed");
+        if (setStatusSuccess) {
+            console.log("SCORM ders durumu 'completed' olarak ayarlandı.");
+            pipwerks.SCORM.save(); // Save the status
+            // The quit() line has been removed.
+        } else {
+            console.error("SCORM ders durumu ayarlanamadı.");
+        }
+    } catch (error) {
+        console.error("SCORM tamamlama hatası: ", error);
+    }
+}
+        // Pencere kapatılmadan önce SCORM oturumunu sonlandır.
+       window.addEventListener("beforeunload", function () {
+            console.log("SCORM oturumu kapatılıyor...");
+            if (scormInitialized) {
+                pipwerks.SCORM.quit();
+            }
+        });
+
+        // Mobil tarayıcılar için ek güvenlik önlemi.
+       window.addEventListener("unload", function () {
+             if (scormInitialized) {
+                pipwerks.SCORM.quit();
+            }
+        });
+        
+       window.onload = function() {
+            initializeSCORM();
+        };
+    </script>
+</body>
+</html>
+
